@@ -21,42 +21,74 @@ export type MockState = {
 
 const s = (type: Section['type'], settings: Section['settings']): Section => ({ type, enabled: true, settings })
 
-export const TEMPLATES: MockTemplate[] = [
-  {
-    id: 1,
-    key: 'melur-ms',
-    name: 'Melur (Bahasa Melayu)',
-    locale: 'ms',
-    theme: { background: '#fbf7f2', text: '#3b2f2f', accent: '#9a6b4f', font_heading: 'script', font_body: 'serif' },
-    sections: [
-      s('hero', { title: 'Walimatul Urus', subtitle: 'Dengan penuh kesyukuran, kami menjemput anda', date_text: '20 Mac 2027' }),
-      s('couple', { groom_name: 'Farid Contoh', bride_name: 'Nadia Contoh', groom_parents: 'Putera kepada Encik dan Puan Contoh', bride_parents: 'Puteri kepada Encik dan Puan Contoh' }),
-      s('message', { heading: 'Jemputan', body: "Dengan penuh kesyukuran ke hadrat Ilahi, kami menjemput Dato'/Datin/Tuan/Puan/Encik/Cik ke majlis perkahwinan kami. Kehadiran dan doa restu anda amatlah dihargai." }),
-      s('event_details', { heading: 'Butiran Majlis' }),
-      s('countdown', { heading: 'Menghitung Hari' }),
-      s('location', { heading: 'Lokasi', map_url: 'https://maps.google.com/', waze_url: 'https://waze.com/' }),
-      s('rsvp', { heading: 'RSVP', button_text: 'Sahkan Kehadiran' }),
-      s('footer', { text: 'Terima kasih atas doa dan kehadiran anda.' }),
-    ],
-  },
-  {
-    id: 2,
-    key: 'linen-en',
-    name: 'Linen (English)',
-    locale: 'en',
-    theme: { background: '#ffffff', text: '#1f2937', accent: '#be123c', font_heading: 'serif', font_body: 'sans' },
-    sections: [
-      s('hero', { title: 'We are getting married', subtitle: 'Join us as we celebrate', date_text: '' }),
-      s('couple', { groom_name: '', bride_name: '', groom_parents: '', bride_parents: '' }),
-      s('message', { heading: 'You are invited', body: 'We would be honoured to have you with us on our special day. Your presence and prayers mean the world to us.' }),
-      s('event_details', { heading: 'Event details' }),
-      s('countdown', { heading: 'Counting down' }),
-      s('location', { heading: 'Location', map_url: null, waze_url: null }),
-      s('rsvp', { heading: 'RSVP', button_text: 'Confirm attendance' }),
-      s('footer', { text: 'Thank you for celebrating with us.' }),
-    ],
-  },
+const malay = (): Section[] => [
+  s('hero', { title: 'Walimatul Urus', subtitle: 'Dengan penuh kesyukuran, kami menjemput anda', date_text: '' }),
+  s('couple', { groom_name: '', bride_name: '', groom_parents: '', bride_parents: '' }),
+  s('message', { heading: 'Jemputan', body: "Dengan penuh kesyukuran ke hadrat Ilahi, kami menjemput Dato'/Datin/Tuan/Puan/Encik/Cik ke majlis perkahwinan kami. Kehadiran dan doa restu anda amatlah dihargai." }),
+  s('event_details', { heading: 'Butiran Majlis' }),
+  s('countdown', { heading: 'Menghitung Hari' }),
+  s('location', { heading: 'Lokasi', map_url: null, waze_url: null }),
+  s('rsvp', { heading: 'RSVP', button_text: 'Sahkan Kehadiran' }),
+  s('footer', { text: 'Terima kasih atas doa dan kehadiran anda.' }),
 ]
+
+const english = (): Section[] => [
+  s('hero', { title: 'We are getting married', subtitle: 'Join us as we celebrate', date_text: '' }),
+  s('couple', { groom_name: '', bride_name: '', groom_parents: '', bride_parents: '' }),
+  s('message', { heading: 'You are invited', body: 'We would be honoured to have you with us on our special day. Your presence and prayers mean the world to us.' }),
+  s('event_details', { heading: 'Event details' }),
+  s('countdown', { heading: 'Counting down' }),
+  s('location', { heading: 'Location', map_url: null, waze_url: null }),
+  s('rsvp', { heading: 'RSVP', button_text: 'Confirm attendance' }),
+  s('footer', { text: 'Thank you for celebrating with us.' }),
+]
+
+type Overrides = Partial<Record<Section['type'], Section['settings']>>
+
+const design = (id: number, key: string, name: string, locale: 'ms' | 'en', theme: Theme, overrides: Overrides = {}): MockTemplate => ({
+  id,
+  key,
+  name,
+  locale,
+  theme,
+  sections: (locale === 'ms' ? malay() : english()).map((section) => ({ ...section, settings: { ...section.settings, ...overrides[section.type] } })),
+})
+
+// Mirrors backend/database/seeders/TemplateSeeder.php in the real app. Keep the two in step.
+export const TEMPLATES: MockTemplate[] = [
+  design(1, 'melur-ms', 'Melur (Bahasa Melayu)', 'ms', { background: '#fbf7f2', text: '#3b2f2f', accent: '#9a6b4f', font_heading: 'script', font_body: 'serif' }),
+  design(2, 'linen-en', 'Linen (English)', 'en', { background: '#ffffff', text: '#1f2937', accent: '#be123c', font_heading: 'serif', font_body: 'sans' }),
+  design(3, 'seri-ms', 'Seri (Bahasa Melayu)', 'ms', { background: '#f3f7f1', text: '#1f3a2e', accent: '#b8860b', font_heading: 'serif', font_body: 'serif' }, {
+    hero: { title: 'Majlis Perkahwinan', subtitle: 'Dengan hormatnya mempersilakan' },
+    message: { heading: 'Dengan Hormatnya' },
+    footer: { text: 'Doa restu anda amat kami hargai.' },
+  }),
+  design(4, 'kasturi-ms', 'Kasturi (Bahasa Melayu)', 'ms', { background: '#14213d', text: '#f5efe6', accent: '#e0a899', font_heading: 'script', font_body: 'sans' }, {
+    hero: { title: 'Walimatul Urus', subtitle: 'Bersama keluarga tercinta' },
+    message: { heading: 'Salam Hormat' },
+    footer: { text: 'Semoga hari bahagia ini diberkati.' },
+  }),
+  design(5, 'blush-en', 'Blush (English)', 'en', { background: '#fff5f5', text: '#4a3040', accent: '#b5547a', font_heading: 'script', font_body: 'serif' }, {
+    hero: { title: 'Save the Date', subtitle: 'We are tying the knot' },
+    message: { heading: 'Come celebrate with us' },
+    footer: { text: 'With love and gratitude.' },
+  }),
+  design(6, 'midnight-en', 'Midnight (English)', 'en', { background: '#1c1c1e', text: '#ece6da', accent: '#d4af37', font_heading: 'serif', font_body: 'sans' }, {
+    hero: { title: 'The Wedding of', subtitle: 'An evening to remember' },
+    message: { heading: 'Join us' },
+    footer: { text: 'We cannot wait to celebrate with you.' },
+  }),
+]
+
+// The demo wedding starts from Melur with its own invented details filled in.
+function demoSections(): Section[] {
+  const fill: Overrides = {
+    hero: { date_text: '20 Mac 2027' },
+    couple: { groom_name: 'Farid Contoh', bride_name: 'Nadia Contoh', groom_parents: 'Putera kepada Encik dan Puan Contoh', bride_parents: 'Puteri kepada Encik dan Puan Contoh' },
+    location: { map_url: 'https://maps.google.com/', waze_url: 'https://waze.com/' },
+  }
+  return TEMPLATES[0].sections.map((section) => ({ ...section, settings: { ...section.settings, ...fill[section.type] } }))
+}
 
 function token(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(30))
@@ -74,7 +106,7 @@ export function seed(): MockState {
       { id: 2, name: 'Walimatul Urus', starts_at: '2027-03-20T04:30:00.000Z', ends_at: null, venue_name: 'Dewan Contoh', venue_address: 'Jalan Contoh 2, Kuala Lumpur' },
     ],
     templates: TEMPLATES,
-    invitation: { id: 1, template_id: melur.id, theme: { ...melur.theme }, published_at: new Date().toISOString(), sections: structuredClone(melur.sections) },
+    invitation: { id: 1, template_id: melur.id, theme: { ...melur.theme }, published_at: new Date().toISOString(), sections: demoSections() },
     households: [
       { id: 1, name: 'Keluarga Contoh A', token: token(), rsvp_message: 'Selamat pengantin baru!', responded_at: new Date().toISOString(), guests: [{ id: 1, name: 'Aiman Contoh', phone: null }, { id: 2, name: 'Balqis Contoh', phone: null }] },
       { id: 2, name: 'Keluarga Contoh B', token: token(), rsvp_message: null, responded_at: new Date().toISOString(), guests: [{ id: 3, name: 'Daniel Contoh', phone: null }] },

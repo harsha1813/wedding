@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('the demo discloses itself and the whole loop works in memory', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/weddings/1')
   await expect(page.getByRole('note')).toContainText('invented data')
   await expect(page.getByRole('heading', { name: 'Nadia & Farid' })).toBeVisible()
 
@@ -65,4 +65,38 @@ test('a copied private link works in a new tab, and Reset demo starts over', asy
   await page.waitForLoadState()
   const after = await page.getByRole('link', { name: 'Open as guest' }).first().getAttribute('href')
   expect(after).not.toBe(href)
+})
+
+test('visitors can browse the six designs, preview one and apply it to the demo', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('note')).toContainText('invented data')
+  await expect(page.getByRole('heading', { name: 'Wedding cards you can share with a link' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Browse designs' }).click()
+  await expect(page.getByRole('link', { name: /^Preview / })).toHaveCount(6)
+
+  await page.getByRole('button', { name: 'English', exact: true }).click()
+  await expect(page.getByRole('link', { name: /^Preview / })).toHaveCount(3)
+
+  await page.getByRole('link', { name: /^Preview Midnight \(English\)/ }).click()
+  await expect(page.getByRole('heading', { name: 'Midnight (English)' })).toBeVisible()
+  await expect(page.getByText('The Wedding of')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Use this template' }).click()
+  await expect(page.getByRole('heading', { name: 'Invitation' })).toBeVisible()
+  await expect(page.getByText('The Wedding of')).toBeVisible()
+  await expect(page.locator('input[type=color]').nth(2)).toHaveValue('#d4af37')
+
+  // The guest links keep working after the design changes, and are now in English.
+  await page.getByRole('link', { name: 'Guests & links' }).click()
+  await page.getByRole('link', { name: 'Open as guest' }).first().click()
+  await expect(page.getByText('Hello Keluarga Contoh A')).toBeVisible()
+})
+
+test('the catalogue fits a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/templates')
+  await expect(page.getByRole('link', { name: /^Preview / }).first()).toBeVisible()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
 })

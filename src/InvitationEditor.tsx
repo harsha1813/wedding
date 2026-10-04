@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from './api'
 import { SECTIONS } from './invitation/sections'
 import Renderer from './invitation/Renderer'
@@ -13,6 +13,7 @@ const input =
 
 export default function InvitationEditor() {
   const { id } = useParams()
+  const [params, setParams] = useSearchParams()
   const [wedding, setWedding] = useState<Wedding | null>(null)
   const [templates, setTemplates] = useState<Template[]>([])
   const [invitation, setInvitation] = useState<Invitation | null>(null)
@@ -38,9 +39,19 @@ export default function InvitationEditor() {
         throw e
       }),
     ])
-      .then(([w, tpls, inv]) => {
+      .then(async ([w, tpls, inv]) => {
         setWedding(w)
         setTemplates(tpls)
+
+        // Arriving from the catalogue: switch the demo invitation to the chosen design, then drop the
+        // param so a reload does not overwrite later edits.
+        const wanted = tpls.find((t) => t.key === params.get('template'))
+        if (wanted && inv?.template_id !== wanted.id) {
+          inv = await api<Invitation>('POST', `/weddings/${id}/invitation`, { template_id: wanted.id })
+          setWedding(await api<Wedding>('GET', `/weddings/${id}`))
+        }
+        if (wanted) setParams({}, { replace: true })
+
         if (inv) adopt(inv)
         setLoaded(true)
       })

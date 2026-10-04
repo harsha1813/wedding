@@ -17,7 +17,7 @@ export class ApiError extends Error {
 
 // The demo keeps its state in this browser only (localStorage), so a copied link works in a new tab.
 // Nothing leaves the device. 'Reset demo' clears it. Storage can throw (private mode), so every access is guarded.
-const STORAGE_KEY = 'wedding-showcase-state-v1'
+const STORAGE_KEY = 'wedding-showcase-state-v2'
 
 function load(): MockState | null {
   try {
@@ -163,7 +163,7 @@ function overview() {
 type Handler = (m: RegExpMatchArray, body: any) => unknown
 const routes: [string, RegExp, Handler][] = [
   ['GET', /^\/weddings\/1$/, () => ({ ...state.wedding, events: state.events })],
-  ['GET', /^\/templates$/, () => state.templates.map(({ id, key, name, locale }) => ({ id, key, name, locale }))],
+  ['GET', /^\/templates$/, () => state.templates],
 
   ['POST', /^\/weddings\/1\/events$/, (_m, b) => {
     if (!b?.name || !b?.starts_at) fail422({ name: ['Name and start time are required.'] })
@@ -177,7 +177,9 @@ const routes: [string, RegExp, Handler][] = [
   ['GET', /^\/weddings\/1\/invitation$/, () => state.invitation ?? notFound()],
   ['POST', /^\/weddings\/1\/invitation$/, (_m, b) => {
     const template = state.templates.find((t) => t.id === b?.template_id) ?? notFound()
-    state.invitation = { id: 1, template_id: template!.id, theme: { ...template!.theme }, published_at: null, sections: structuredClone(template!.sections) }
+    // Switching design keeps the published state, so the demo's guest links keep working.
+    const published_at = state.invitation?.published_at ?? null
+    state.invitation = { id: 1, template_id: template!.id, theme: { ...template!.theme }, published_at, sections: structuredClone(template!.sections) }
     state.wedding.locale = template!.locale
     return state.invitation
   }],

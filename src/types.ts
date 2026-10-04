@@ -52,6 +52,8 @@ export type Template = {
   key: string
   name: string
   locale: 'ms' | 'en'
+  theme: Theme
+  sections: Section[]
 }
 
 export type Invitation = {

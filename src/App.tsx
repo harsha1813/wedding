@@ -1,10 +1,13 @@
 import { HashRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import Catalogue from './Catalogue'
 import GuestsPage from './GuestsPage'
 import InvitationEditor from './InvitationEditor'
+import Landing from './Landing'
 import Overview from './Overview'
 import PublicInvite from './PublicInvite'
 import RsvpPage from './RsvpPage'
 import { resetDemo } from './mock/server'
+import TemplatePreview from './TemplatePreview'
 import RsvpsPage from './RsvpsPage'
 
 // Set to the public GitHub URL once the repository is public; the link is hidden while it is empty.
@@ -15,6 +18,7 @@ const tabs = [
   ['/weddings/1/invitation', 'Invitation', false],
   ['/weddings/1/guests', 'Guests & links', false],
   ['/weddings/1/rsvps', 'RSVPs', false],
+  ['/templates', 'Designs', false],
 ] as const
 
 function Disclosure() {
@@ -28,6 +32,34 @@ function Disclosure() {
         </a>
       )}
     </p>
+  )
+}
+
+// Public pages of the demo: the landing page and the design catalogue.
+function PublicLayout() {
+  return (
+    <>
+      <Disclosure />
+      <header className="border-b border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <Link to="/" className="font-semibold text-stone-900">
+            Wedding System <span className="font-normal text-stone-500">· demo</span>
+          </Link>
+          <nav className="flex flex-wrap gap-1 text-sm">
+            <NavLink
+              to="/templates"
+              className={({ isActive }) => `rounded-md px-3 py-1.5 ${isActive ? 'bg-stone-100 font-medium text-stone-900' : 'text-stone-700 hover:bg-stone-100'}`}
+            >
+              Designs
+            </NavLink>
+            <Link to="/weddings/1" className="rounded-md bg-rose-700 px-3 py-1.5 font-medium text-white hover:bg-rose-800">
+              Try the owner demo
+            </Link>
+          </nav>
+        </div>
+      </header>
+      <Outlet />
+    </>
   )
 }
 
@@ -88,6 +120,11 @@ export default function App() {
   return (
     <HashRouter>
       <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/templates" element={<Catalogue />} />
+          <Route path="/templates/:key" element={<TemplatePreview />} />
+        </Route>
         <Route element={<OwnerLayout />}>
           <Route path="/weddings/:id" element={<Overview />} />
           <Route path="/weddings/:id/invitation" element={<InvitationEditor />} />
@@ -98,7 +135,7 @@ export default function App() {
           <Route path="/rsvp/:token" element={<RsvpPage />} />
           <Route path="/invite/:slug" element={<PublicInvite />} />
         </Route>
-        <Route path="*" element={<Navigate to="/weddings/1" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
   )
