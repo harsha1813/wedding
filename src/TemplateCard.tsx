@@ -26,12 +26,15 @@ function Thumbnail({ template }: { template: Template }) {
   return (
     <div
       ref={box}
-      className="relative aspect-[4/5] overflow-hidden bg-stone-50"
+      className="relative aspect-[4/5] overflow-hidden bg-blush/40"
       // Fade the bottom edge so the crop reads as intentional rather than a card cut in half.
       style={{ maskImage: 'linear-gradient(to bottom, black 78%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, black 78%, transparent)' }}
       aria-hidden="true"
     >
-      <div style={{ width: PREVIEW_WIDTH, transform: `scale(${scale})`, transformOrigin: 'top left' }} className="pointer-events-none absolute left-0 top-0 select-none">
+      <div
+        style={{ width: PREVIEW_WIDTH, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+        className="pointer-events-none absolute left-0 top-0 select-none"
+      >
         <Renderer
           theme={template.theme}
           sections={sampleSections(template).slice(0, 3)}
@@ -55,23 +58,22 @@ export default function TemplateCard({ template, to, onSelect }: Props) {
   const body = (
     <>
       <Thumbnail template={template} />
-      <div className="flex items-center justify-between gap-2 p-3">
+      <div className="flex items-start justify-between gap-3 p-4">
         <div className="text-left">
-          <p className="font-medium text-stone-900">{template.name}</p>
-          <p className="text-xs text-stone-500">
-            {[languageName(template.locale), ...(template.tags ?? [])].join(' · ')}
-          </p>
+          <p className="display-heading text-lg font-semibold text-ink">{template.name}</p>
+          <p className="mt-0.5 text-xs text-muted">{[languageName(template.locale), ...(template.tags ?? [])].join(' · ')}</p>
         </div>
-        <span className="flex gap-1" aria-hidden="true">
+        <span className="mt-1 flex shrink-0 -space-x-1.5" aria-hidden="true">
           {swatches.map((c, i) => (
-            <span key={i} className="h-4 w-4 rounded-full border border-stone-300" style={{ background: c }} />
+            <span key={i} className="h-5 w-5 rounded-full border-2 border-white shadow-sm" style={{ background: c }} />
           ))}
         </span>
       </div>
     </>
   )
 
-  const shell = 'block w-full overflow-hidden rounded-xl border border-stone-200 bg-white transition hover:border-rose-500 hover:shadow-md focus-visible:outline-2 focus-visible:outline-rose-600'
+  const shell =
+    'group block w-full overflow-hidden rounded-2xl border border-line bg-white transition duration-200 hover:-translate-y-1 hover:border-rose-300 hover:shadow-[0_18px_40px_-18px_rgba(42,35,33,0.35)] focus-visible:outline-2 focus-visible:outline-rose-600'
 
   return (
     <article>

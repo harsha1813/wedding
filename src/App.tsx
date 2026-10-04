@@ -39,28 +39,29 @@ function Disclosure() {
 // Public pages of the demo: the landing page and the design catalogue.
 function PublicLayout() {
   return (
-    <>
+    <div className="min-h-screen bg-ivory text-ink">
       <Disclosure />
-      <header className="border-b border-stone-200 bg-white">
+      <header className="sticky top-0 z-30 border-b border-line bg-ivory/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <Link to="/" className="font-semibold text-stone-900">
-            Wedding System <span className="font-normal text-stone-500">· demo</span>
+          <Link to="/" className="display-heading flex items-center gap-2 text-xl font-semibold">
+            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-rose-600" />
+            Wedding System <span className="text-sm font-normal text-muted">demo</span>
           </Link>
-          <nav className="flex flex-wrap gap-1 text-sm">
+          <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
             <NavLink
               to="/templates"
-              className={({ isActive }) => `rounded-md px-3 py-1.5 ${isActive ? 'bg-stone-100 font-medium text-stone-900' : 'text-stone-700 hover:bg-stone-100'}`}
+              className={({ isActive }) => `rounded-full px-4 py-1.5 text-sm transition-colors ${isActive ? 'bg-blush font-medium text-ink' : 'text-muted hover:text-ink'}`}
             >
               Designs
             </NavLink>
-            <Link to="/weddings/1" className="rounded-md bg-rose-700 px-3 py-1.5 font-medium text-white hover:bg-rose-800">
+            <Link to="/weddings/1" className="ml-1 rounded-full bg-rose-700 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-rose-800">
               Try the owner demo
             </Link>
           </nav>
         </div>
       </header>
       <Outlet />
-    </>
+    </div>
   )
 }
 

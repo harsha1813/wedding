@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from './api'
 import { colorFamily } from './invitation/colors'
-import Renderer from './invitation/Renderer'
+import CardPreview from './CardPreview'
 import { languageName } from './invitation/language'
-import { SAMPLE_TIMEZONE, sampleEvents, sampleSections } from './invitation/sampleData'
 import { SECTIONS } from './invitation/sections'
 import TemplateCard from './TemplateCard'
 import type { Template } from './types'
@@ -101,23 +100,14 @@ export default function TemplatePreview() {
               ))}
             </div>
           </div>
-          <div className={`mx-auto h-[75vh] overflow-y-auto rounded-2xl border-4 border-stone-800 ${wide ? 'w-full' : 'max-w-[420px]'}`}>
-            <Renderer
-              theme={template.theme}
-              sections={sampleSections(template)}
-              events={sampleEvents(template)}
-              weddingName="Sample"
-              locale={template.locale}
-              timezone={SAMPLE_TIMEZONE}
-            />
-          </div>
+          <CardPreview template={template} scroll wide={wide} className={`h-[75vh] min-h-[28rem] ${wide ? 'w-full' : 'mx-auto w-full max-w-[24rem]'}`} />
         </div>
 
-        <aside className="lg:sticky lg:top-6 lg:self-start">
-          <h1 className="text-2xl font-semibold text-stone-900">{template.name}</h1>
+        <aside className="rounded-2xl border border-line bg-white p-6 lg:sticky lg:top-24 lg:self-start">
+          <h1 className="display-heading text-3xl font-semibold">{template.name}</h1>
           <p className="mt-1 text-sm text-stone-600">{[languageName(template.locale), ...(template.tags ?? [])].join(' · ')}</p>
 
-          <Link to={start} className="mt-5 block rounded-md bg-rose-700 px-4 py-3 text-center font-medium text-white hover:bg-rose-800">
+          <Link to={start} className="mt-5 block rounded-full bg-rose-700 px-4 py-3 text-center font-medium text-white transition-colors hover:bg-rose-800">
             Use this template
           </Link>
           <p className="mt-2 text-xs text-stone-500">Customise it next. You do not need an account until you save.</p>
@@ -165,7 +155,7 @@ export default function TemplatePreview() {
 
       {related.length > 0 && (
         <section aria-labelledby="related" className="mt-12">
-          <h2 id="related" className="mb-4 text-xl font-semibold text-stone-900">
+          <h2 id="related" className="display-heading mb-4 text-2xl font-semibold">
             More designs like this
           </h2>
           <ul className="grid gap-6 sm:grid-cols-3">

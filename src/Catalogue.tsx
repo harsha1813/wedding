@@ -11,25 +11,17 @@ const languages = [
   ['en', 'English'],
 ] as const
 
-function Chip({ active, onClick, children, swatch }: { active: boolean; onClick: () => void; children: string; swatch?: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm ${active ? 'border-rose-700 bg-rose-700 text-white' : 'border-stone-300 text-stone-700 hover:border-rose-500'}`}
-    >
-      {swatch && <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border border-black/20" style={{ background: swatch }} />}
-      {children}
-    </button>
-  )
-}
+const pill = (active: boolean) =>
+  `whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition-colors ${active ? 'border-rose-700 bg-rose-700 text-white' : 'border-line bg-white text-muted hover:border-rose-300 hover:text-ink'}`
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="w-20 text-xs font-medium uppercase tracking-wide text-stone-500">{label}</span>
-      {children}
+    <div role="group" aria-label={label} className="flex items-center gap-3">
+      <span aria-hidden="true" className="w-16 shrink-0 text-xs font-medium uppercase tracking-wider text-muted">
+        {label}
+      </span>
+      {/* One line that scrolls sideways on a phone, instead of wrapping into extra rows. */}
+      <div className="-mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-1 max-sm:[mask-image:linear-gradient(to_right,black_82%,transparent)]">{children}</div>
     </div>
   )
 }
@@ -81,55 +73,63 @@ export default function Catalogue() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-semibold text-stone-900">{style === 'all' ? 'Wedding card designs' : `${style} wedding card designs`}</h1>
-      <p className="mt-2 max-w-2xl text-stone-600">Browse the designs and open any of them to see the full card with sample details. You only need an account when you want to save your own.</p>
+      <h1 className="display-heading text-4xl font-semibold sm:text-5xl">{style === 'all' ? 'Wedding card designs' : `${style} wedding card designs`}</h1>
+      <p className="mt-3 max-w-2xl text-muted">Open any design to see the full card with sample details. You only need an account when you want to save your own.</p>
 
-      <div className="mt-6 space-y-3">
-        <Group label="Language">
+      <div className="mt-8 space-y-1 rounded-2xl border border-line bg-white/70 p-4">
+        <Row label="Language">
           {languages.map(([value, label]) => (
-            <Chip key={value} active={language === value} onClick={() => choose({ language: value })}>
+            <button key={value} type="button" aria-pressed={language === value} onClick={() => choose({ language: value })} className={pill(language === value)}>
               {label}
-            </Chip>
+            </button>
           ))}
-        </Group>
+        </Row>
         {styles.length > 0 && (
-          <Group label="Style">
-            <Chip active={style === 'all'} onClick={() => choose({ style: 'all' })}>
+          <Row label="Style">
+            <button type="button" aria-pressed={style === 'all'} onClick={() => choose({ style: 'all' })} className={pill(style === 'all')}>
               Any style
-            </Chip>
+            </button>
             {styles.map((s) => (
-              <Chip key={s} active={style === s} onClick={() => choose({ style: s })}>
+              <button key={s} type="button" aria-pressed={style === s} onClick={() => choose({ style: s })} className={pill(style === s)}>
                 {s}
-              </Chip>
+              </button>
             ))}
-          </Group>
+          </Row>
         )}
         {colors.length > 1 && (
-          <Group label="Colour">
-            <Chip active={color === 'all'} onClick={() => choose({ color: 'all' })}>
+          <Row label="Colour">
+            <button type="button" aria-pressed={color === 'all'} onClick={() => choose({ color: 'all' })} className={pill(color === 'all')}>
               Any colour
-            </Chip>
+            </button>
             {colors.map(([name, swatch]) => (
-              <Chip key={name} active={color === name} swatch={swatch} onClick={() => choose({ color: name })}>
-                {name}
-              </Chip>
+              <button
+                key={name}
+                type="button"
+                title={name}
+                aria-pressed={color === name}
+                onClick={() => choose({ color: name })}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white transition-colors ${color === name ? 'border-rose-700 ring-2 ring-rose-200' : 'border-line hover:border-rose-300'}`}
+              >
+                <span aria-hidden="true" className="h-5 w-5 rounded-full border border-black/15" style={{ background: swatch }} />
+                <span className="sr-only">{name}</span>
+              </button>
             ))}
-          </Group>
+          </Row>
         )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p aria-live="polite" className="text-sm text-stone-600">
+        <p aria-live="polite" className="text-sm text-muted">
           {templates ? `${shown.length} ${shown.length === 1 ? 'design' : 'designs'}` : ''}
           {filtered && (
-            <button type="button" onClick={() => navigate('/templates')} className="ml-3 text-rose-700 underline">
+            <button type="button" onClick={() => navigate('/templates')} className="ml-3 font-medium text-rose-700 underline underline-offset-4">
               Clear filters
             </button>
           )}
         </p>
-        <label className="text-sm text-stone-600">
+        <label className="text-sm text-muted">
           Sort{' '}
-          <select value={sort} onChange={(e) => choose({ sort: e.target.value })} className="rounded-md border border-stone-300 px-2 py-1 text-stone-800">
+          <select value={sort} onChange={(e) => choose({ sort: e.target.value })} className="rounded-full border border-line bg-white px-3 py-1.5 text-ink">
             <option value="featured">Featured</option>
             <option value="az">A to Z</option>
           </select>
@@ -137,9 +137,9 @@ export default function Catalogue() {
       </div>
 
       {failed && <p role="alert" className="mt-8 text-rose-700">Could not load the designs. Please try again.</p>}
-      {!templates && !failed && <p className="mt-8 text-stone-600">Loading designs…</p>}
+      {!templates && !failed && <p className="mt-8 text-muted">Loading designs…</p>}
       {unknownStyle && (
-        <p className="mt-8 text-stone-700">
+        <p className="mt-8 text-ink">
           There are no designs with that style yet.{' '}
           <Link to="/templates" className="text-rose-700 underline">
             See all designs
@@ -154,7 +154,7 @@ export default function Catalogue() {
           </li>
         ))}
       </ul>
-      {templates && shown.length === 0 && !unknownStyle && <p className="mt-8 text-stone-600">No designs match those filters.</p>}
+      {templates && shown.length === 0 && !unknownStyle && <p className="mt-8 text-muted">No designs match those filters.</p>}
     </main>
   )
 }
