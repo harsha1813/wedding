@@ -12,7 +12,7 @@ import TemplatePreview from './TemplatePreview'
 import RsvpsPage from './RsvpsPage'
 
 // Set to the public GitHub URL once the repository is public; the link is hidden while it is empty.
-const REPO_URL = ''
+const REPO_URL = 'https://github.com/Ali-Imran01/wedding-showcase'
 
 const tabs = [
   ['/weddings/1', 'Overview', true],
