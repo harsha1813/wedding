@@ -139,3 +139,30 @@ test('the catalogue and the builder fit a phone screen', async ({ page }) => {
   await expect(page.getByLabel('Groom')).toBeVisible()
   expect(await overflow()).toBeLessThanOrEqual(0)
 })
+
+test('designs can be found by language, style, colour and sort, and each style has a page', async ({ page }) => {
+  const cards = page.getByRole('link', { name: /^Preview / })
+
+  await page.goto('/#/templates?language=en&style=Modern')
+  await expect(page.getByRole('heading', { name: 'Modern wedding card designs' })).toBeVisible()
+  await expect(cards).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await page.getByRole('button', { name: 'Gold', exact: true }).click()
+  await expect(cards).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await page.getByLabel('Sort').selectOption('az')
+  await expect(cards.first()).toHaveAttribute('aria-label', /Blush/)
+
+  await page.goto('/#/templates/style/elegant')
+  await expect(page.getByRole('heading', { name: 'Elegant wedding card designs' })).toBeVisible()
+  await expect(cards).toHaveCount(4)
+})
+
+test('a design page shows what is included and similar designs', async ({ page }) => {
+  await page.goto('/#/templates/melur-ms')
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Melur (Bahasa Melayu)')
+  await expect(page.getByRole('listitem').filter({ hasText: /^Countdown$/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'More designs like this' })).toBeVisible()
+})

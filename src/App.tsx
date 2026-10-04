@@ -124,6 +124,7 @@ export default function App() {
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Landing />} />
           <Route path="/templates" element={<Catalogue />} />
+          <Route path="/templates/style/:tag" element={<Catalogue />} />
           <Route path="/templates/:key" element={<TemplatePreview />} />
           <Route path="/create/:key" element={<CreatePage />} />
         </Route>

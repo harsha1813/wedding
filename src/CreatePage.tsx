@@ -116,6 +116,7 @@ function CreateForm({ designKey: key }: { designKey: string }) {
         <div>
           <h1 className="text-2xl font-semibold text-stone-900">Make your card: {template.name}</h1>
           <p className="text-sm text-stone-600">No account needed to customise. In the demo, saving applies the card to the demo wedding.</p>
+          <p className="text-xs text-stone-500">Your changes are saved automatically in this browser, so you can leave and come back.</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={startOver} className="rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700 hover:border-rose-500">
