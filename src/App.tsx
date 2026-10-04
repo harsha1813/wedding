@@ -1,5 +1,6 @@
 import { HashRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Catalogue from './Catalogue'
+import CreatePage from './CreatePage'
 import GuestsPage from './GuestsPage'
 import InvitationEditor from './InvitationEditor'
 import Landing from './Landing'
@@ -124,6 +125,7 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/templates" element={<Catalogue />} />
           <Route path="/templates/:key" element={<TemplatePreview />} />
+          <Route path="/create/:key" element={<CreatePage />} />
         </Route>
         <Route element={<OwnerLayout />}>
           <Route path="/weddings/:id" element={<Overview />} />

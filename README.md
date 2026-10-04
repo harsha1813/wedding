@@ -2,7 +2,7 @@
 
 A frontend-only recreation of a wedding invitation platform, built to be clicked through. **All data is invented** (no real people, phone numbers, emails or venues) and nothing leaves your browser.
 
-Start on the front page and browse the six designs (filter by language, open any one to see the full card with sample details). "Use this template" applies it to the demo wedding. Then try the loop: edit the invitation → open a household's private RSVP link as a guest and answer → watch the owner dashboard update → export a CSV.
+Start on the front page and browse the six designs (filter by language, open any one to see the full card with sample details). "Use this template" opens the builder (no account needed, your work is kept in this browser); "Save & publish" replaces the demo wedding with your card, unpublished like the real app, and keeps the demo guests with their answers cleared. Then try the loop: edit the invitation → open a household's private RSVP link as a guest and answer → watch the owner dashboard update → export a CSV.
 
 ## How it works
 

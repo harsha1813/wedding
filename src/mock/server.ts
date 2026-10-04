@@ -17,7 +17,7 @@ export class ApiError extends Error {
 
 // The demo keeps its state in this browser only (localStorage), so a copied link works in a new tab.
 // Nothing leaves the device. 'Reset demo' clears it. Storage can throw (private mode), so every access is guarded.
-const STORAGE_KEY = 'wedding-showcase-state-v2'
+const STORAGE_KEY = 'wedding-showcase-state-v3'
 
 function load(): MockState | null {
   try {
@@ -72,14 +72,14 @@ const ALLOWED: Record<Section['type'], string[]> = {
 const HEX = /^#[0-9a-fA-F]{6}$/
 
 // Same rules as the PHP SectionTypes registry: plain text only, no angle brackets, https links, unknown keys dropped.
-function cleanSections(sections: Section[]): Section[] {
+function cleanSections(sections: Section[], prefix = ''): Section[] {
   const errors: Record<string, string[]> = {}
   const clean = sections.map((section, i) => {
     const settings: Record<string, string | null> = {}
     for (const key of ALLOWED[section.type] ?? []) {
       const raw = section.settings?.[key]
       const value = raw === '' || raw === undefined ? null : raw
-      const path = `sections.${i}.settings.${key}`
+      const path = `${prefix}sections.${i}.settings.${key}`
       if (value !== null) {
         if (/[<>]/.test(value)) errors[path] = ['The format is invalid.']
         else if (URL_KEYS.includes(key) && !/^https:\/\/[^\s]+$/.test(value)) errors[path] = ['The field must be a valid https URL.']
@@ -162,6 +162,34 @@ function overview() {
 
 type Handler = (m: RegExpMatchArray, body: any) => unknown
 const routes: [string, RegExp, Handler][] = [
+  // The real API creates a new wedding from a visitor's draft in one request. The demo has one wedding, so it replaces it:
+  // new invitation (unpublished, like the real one) and events, with the demo's invented guests kept but their answers cleared.
+  ['POST', /^\/weddings$/, (_m, b) => {
+    const draft = b?.draft
+    const errors: Record<string, string[]> = {}
+    const template = state.templates.find((t) => t.key === draft?.template_key)
+    if (!template) errors['draft.template_key'] = ['That design does not exist.']
+    for (const k of ['background', 'text', 'accent'] as const) if (!HEX.test(draft?.theme?.[k] ?? '')) errors[`draft.theme.${k}`] = ['Must be a hex colour like #aabbcc.']
+    const events: any[] = Array.isArray(draft?.events) ? draft.events : []
+    events.forEach((e, i) => {
+      if (!e?.name?.trim()) errors[`draft.events.${i}.name`] = ['The event needs a name.']
+      if (!e?.starts_at) errors[`draft.events.${i}.starts_at`] = ['The event needs a start time.']
+    })
+    if (Object.keys(errors).length) fail422(errors)
+
+    const sections = cleanSections(draft.sections ?? [], 'draft.')
+    const name = String(b?.name || 'My wedding').trim().slice(0, 120)
+    state.wedding = { ...state.wedding, name, slug: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'wedding'}-demo`, locale: template!.locale }
+    state.events = events.map((e, i) => ({ id: i + 1, name: String(e.name), starts_at: new Date(`${e.starts_at}:00+08:00`).toISOString(), ends_at: null, venue_name: e.venue_name || null, venue_address: null }))
+    state.invitation = { id: 1, template_id: template!.id, theme: draft.theme, published_at: null, sections }
+    state.rsvps = []
+    for (const h of state.households) {
+      h.responded_at = null
+      h.rsvp_message = null
+    }
+    return state.wedding
+  }],
+
   ['GET', /^\/weddings\/1$/, () => ({ ...state.wedding, events: state.events })],
   ['GET', /^\/templates$/, () => state.templates],
 

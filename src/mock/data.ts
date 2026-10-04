@@ -2,7 +2,7 @@
 // This is a frontend-only demo: nothing is sent anywhere and everything resets on reload.
 import type { Invitation, Section, Theme } from '../types'
 
-export type MockTemplate = { id: number; key: string; name: string; locale: 'ms' | 'en'; theme: Theme; sections: Section[] }
+export type MockTemplate = { id: number; key: string; name: string; locale: 'ms' | 'en'; tags: string[]; theme: Theme; sections: Section[] }
 
 export type MockEvent = { id: number; name: string; starts_at: string; ends_at: null; venue_name: string | null; venue_address: string | null }
 
@@ -45,35 +45,36 @@ const english = (): Section[] => [
 
 type Overrides = Partial<Record<Section['type'], Section['settings']>>
 
-const design = (id: number, key: string, name: string, locale: 'ms' | 'en', theme: Theme, overrides: Overrides = {}): MockTemplate => ({
+const design = (id: number, key: string, name: string, locale: 'ms' | 'en', tags: string[], theme: Theme, overrides: Overrides = {}): MockTemplate => ({
   id,
   key,
   name,
   locale,
+  tags,
   theme,
   sections: (locale === 'ms' ? malay() : english()).map((section) => ({ ...section, settings: { ...section.settings, ...overrides[section.type] } })),
 })
 
 // Mirrors backend/database/seeders/TemplateSeeder.php in the real app. Keep the two in step.
 export const TEMPLATES: MockTemplate[] = [
-  design(1, 'melur-ms', 'Melur (Bahasa Melayu)', 'ms', { background: '#fbf7f2', text: '#3b2f2f', accent: '#9a6b4f', font_heading: 'script', font_body: 'serif' }),
-  design(2, 'linen-en', 'Linen (English)', 'en', { background: '#ffffff', text: '#1f2937', accent: '#be123c', font_heading: 'serif', font_body: 'sans' }),
-  design(3, 'seri-ms', 'Seri (Bahasa Melayu)', 'ms', { background: '#f3f7f1', text: '#1f3a2e', accent: '#b8860b', font_heading: 'serif', font_body: 'serif' }, {
+  design(1, 'melur-ms', 'Melur (Bahasa Melayu)', 'ms', ['Traditional', 'Elegant'], { background: '#fbf7f2', text: '#3b2f2f', accent: '#9a6b4f', font_heading: 'script', font_body: 'serif' }),
+  design(2, 'linen-en', 'Linen (English)', 'en', ['Minimal', 'Modern'], { background: '#ffffff', text: '#1f2937', accent: '#be123c', font_heading: 'serif', font_body: 'sans' }),
+  design(3, 'seri-ms', 'Seri (Bahasa Melayu)', 'ms', ['Traditional', 'Elegant'], { background: '#f3f7f1', text: '#1f3a2e', accent: '#b8860b', font_heading: 'serif', font_body: 'serif' }, {
     hero: { title: 'Majlis Perkahwinan', subtitle: 'Dengan hormatnya mempersilakan' },
     message: { heading: 'Dengan Hormatnya' },
     footer: { text: 'Doa restu anda amat kami hargai.' },
   }),
-  design(4, 'kasturi-ms', 'Kasturi (Bahasa Melayu)', 'ms', { background: '#14213d', text: '#f5efe6', accent: '#e0a899', font_heading: 'script', font_body: 'sans' }, {
+  design(4, 'kasturi-ms', 'Kasturi (Bahasa Melayu)', 'ms', ['Modern', 'Elegant'], { background: '#14213d', text: '#f5efe6', accent: '#e0a899', font_heading: 'script', font_body: 'sans' }, {
     hero: { title: 'Walimatul Urus', subtitle: 'Bersama keluarga tercinta' },
     message: { heading: 'Salam Hormat' },
     footer: { text: 'Semoga hari bahagia ini diberkati.' },
   }),
-  design(5, 'blush-en', 'Blush (English)', 'en', { background: '#fff5f5', text: '#4a3040', accent: '#b5547a', font_heading: 'script', font_body: 'serif' }, {
+  design(5, 'blush-en', 'Blush (English)', 'en', ['Elegant', 'Minimal'], { background: '#fff5f5', text: '#4a3040', accent: '#b5547a', font_heading: 'script', font_body: 'serif' }, {
     hero: { title: 'Save the Date', subtitle: 'We are tying the knot' },
     message: { heading: 'Come celebrate with us' },
     footer: { text: 'With love and gratitude.' },
   }),
-  design(6, 'midnight-en', 'Midnight (English)', 'en', { background: '#1c1c1e', text: '#ece6da', accent: '#d4af37', font_heading: 'serif', font_body: 'sans' }, {
+  design(6, 'midnight-en', 'Midnight (English)', 'en', ['Modern'], { background: '#1c1c1e', text: '#ece6da', accent: '#d4af37', font_heading: 'serif', font_body: 'sans' }, {
     hero: { title: 'The Wedding of', subtitle: 'An evening to remember' },
     message: { heading: 'Join us' },
     footer: { text: 'We cannot wait to celebrate with you.' },

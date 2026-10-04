@@ -52,6 +52,7 @@ export type Template = {
   key: string
   name: string
   locale: 'ms' | 'en'
+  tags: string[] | null
   theme: Theme
   sections: Section[]
 }

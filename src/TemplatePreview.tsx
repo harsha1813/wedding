@@ -35,8 +35,7 @@ export default function TemplatePreview() {
     )
   }
 
-  // In the demo, "use" applies the design to the demo wedding so you can keep editing it.
-  const start = `/weddings/1/invitation?template=${encodeURIComponent(template.key)}`
+  const start = `/create/${encodeURIComponent(template.key)}`
 
   return (
     <main className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[1fr_320px]">
@@ -94,7 +93,7 @@ export default function TemplatePreview() {
             </dd>
           </div>
         </dl>
-        <p className="mt-4 text-sm text-stone-600">You can change the colours, fonts, wording and section order after you pick a design.</p>
+        <p className="mt-4 text-sm text-stone-600">Customise the colours, fonts, wording and section order next. You do not need an account until you save.</p>
         <Link to={start} className="mt-5 block rounded-md bg-rose-700 px-4 py-3 text-center font-medium text-white hover:bg-rose-800">
           Use this template
         </Link>

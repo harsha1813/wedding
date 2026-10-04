@@ -58,7 +58,9 @@ export default function TemplateCard({ template, to, onSelect }: Props) {
       <div className="flex items-center justify-between gap-2 p-3">
         <div className="text-left">
           <p className="font-medium text-stone-900">{template.name}</p>
-          <p className="text-xs text-stone-500">{languageName(template.locale)}</p>
+          <p className="text-xs text-stone-500">
+            {[languageName(template.locale), ...(template.tags ?? [])].join(' · ')}
+          </p>
         </div>
         <span className="flex gap-1" aria-hidden="true">
           {swatches.map((c, i) => (

@@ -67,36 +67,75 @@ test('a copied private link works in a new tab, and Reset demo starts over', asy
   expect(after).not.toBe(href)
 })
 
-test('visitors can browse the six designs, preview one and apply it to the demo', async ({ page }) => {
+test('visitors browse, filter, preview, build a card and save it to the demo', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('note')).toContainText('invented data')
   await expect(page.getByRole('heading', { name: 'Wedding cards you can share with a link' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What you get' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Browse designs' }).click()
+  await page.getByRole('link', { name: 'Browse designs' }).first().click()
   await expect(page.getByRole('link', { name: /^Preview / })).toHaveCount(6)
 
   await page.getByRole('button', { name: 'English', exact: true }).click()
   await expect(page.getByRole('link', { name: /^Preview / })).toHaveCount(3)
+  await page.getByRole('button', { name: 'Modern', exact: true }).click()
+  await expect(page.getByRole('link', { name: /^Preview / })).toHaveCount(2)
 
   await page.getByRole('link', { name: /^Preview Midnight \(English\)/ }).click()
   await expect(page.getByRole('heading', { name: 'Midnight (English)' })).toBeVisible()
   await expect(page.getByText('The Wedding of')).toBeVisible()
 
+  // Build the card with no account, and check the work survives a reload.
   await page.getByRole('link', { name: 'Use this template' }).click()
-  await expect(page.getByRole('heading', { name: 'Invitation' })).toBeVisible()
-  await expect(page.getByText('The Wedding of')).toBeVisible()
-  await expect(page.locator('input[type=color]').nth(2)).toHaveValue('#d4af37')
+  await expect(page.getByRole('heading', { name: /Make your card: Midnight/ })).toBeVisible()
+  await page.getByLabel('Groom').fill('Hakim')
+  await page.getByLabel('Bride').fill('Sofia')
+  await page.getByLabel('Event name').fill('Ceremony')
+  await page.getByLabel('Starts at').fill('2027-06-12T15:00')
+  await page.getByLabel('Venue').fill('Example Garden')
+  await page.reload()
+  await expect(page.getByLabel('Groom')).toHaveValue('Hakim')
 
-  // The guest links keep working after the design changes, and are now in English.
+  // Save & publish creates the card (unpublished, as in the real app) and opens the editor.
+  await page.getByRole('button', { name: /Save & publish/ }).click()
+  await expect(page.getByRole('heading', { name: 'Invitation' })).toBeVisible()
+  await expect(page.getByText('Hakim', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Publish' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Overview' }).click()
+  await expect(page.getByRole('heading', { name: 'Hakim & Sofia' })).toBeVisible()
+  await expect(page.getByText('Example Garden')).toBeVisible()
+
+  // Publishing makes the guest links work again, now in English.
+  await page.getByRole('link', { name: 'Invitation', exact: true }).click()
+  await page.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.getByRole('status')).toHaveText('Published.')
   await page.getByRole('link', { name: 'Guests & links' }).click()
   await page.getByRole('link', { name: 'Open as guest' }).first().click()
   await expect(page.getByText('Hello Keluarga Contoh A')).toBeVisible()
 })
 
-test('the catalogue fits a phone screen', async ({ page }) => {
+test('a draft with markup is rejected, like the real API', async ({ page }) => {
+  await page.goto('/#/create/seri-ms')
+  await page.getByLabel('Date shown on the card').fill('<b>20 Mac</b>')
+  await page.getByRole('button', { name: /Save & publish/ }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page).toHaveURL(/#\/create\/seri-ms$/)
+})
+
+test('the catalogue and the builder fit a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Browse designs' }).first()).toBeVisible()
+  expect(await overflow()).toBeLessThanOrEqual(0)
+
   await page.goto('/#/templates')
   await expect(page.getByRole('link', { name: /^Preview / }).first()).toBeVisible()
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-  expect(overflow).toBeLessThanOrEqual(0)
+  expect(await overflow()).toBeLessThanOrEqual(0)
+
+  await page.goto('/#/create/seri-ms')
+  await expect(page.getByLabel('Groom')).toBeVisible()
+  expect(await overflow()).toBeLessThanOrEqual(0)
 })
