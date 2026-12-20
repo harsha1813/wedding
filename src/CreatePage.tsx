@@ -60,7 +60,7 @@ function CreateForm({ designKey: key }: { designKey: string }) {
     if (!template) return []
     // The visitor's own event once they have filled it in; sample events until then, for preview only.
     if (event.name.trim() && event.starts_at) {
-      return [{ name: event.name, starts_at: new Date(`${event.starts_at}:00+08:00`).toISOString(), venue_name: event.venue_name || null }]
+      return [{ name: event.name, starts_at: new Date(`${event.starts_at}:00+05:30`).toISOString(), venue_name: event.venue_name || null }]
     }
     return sampleEvents(template)
   }, [template, event])
@@ -112,33 +112,54 @@ function CreateForm({ designKey: key }: { designKey: string }) {
       <div className="-mx-4 mb-6 border-b border-line bg-ivory/95 px-4 py-3 backdrop-blur lg:sticky lg:top-14 lg:z-20">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <Link to={`/templates/${template.key}`} className="text-xs text-muted underline underline-offset-4">
+            <Link
+              to={`/templates/${template.key}`}
+              className="text-xs text-muted underline underline-offset-4"
+            >
               Back to the preview
             </Link>
-            <h1 className="display-heading text-2xl font-semibold">Make your card: {template.name}</h1>
+            <h1 className="display-heading text-2xl font-semibold">
+              Make your card: {template.name}
+            </h1>
           </div>
           <div className="flex shrink-0 gap-2">
-            <button type="button" onClick={startOver} className="rounded-full border border-line bg-white px-4 py-2 text-sm text-muted transition-colors hover:border-rose-300 hover:text-ink">
+            <button
+              type="button"
+              onClick={startOver}
+              className="rounded-full border border-line bg-white px-4 py-2 text-sm text-muted transition-colors hover:border-rose-300 hover:text-ink"
+            >
               Start over
             </button>
-            <button type="button" onClick={finish} className="rounded-full bg-rose-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-800">
+            <button
+              type="button"
+              onClick={finish}
+              className="rounded-full bg-rose-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-800"
+            >
               Save &amp; publish
             </button>
           </div>
         </div>
         <p className="mt-1 text-xs text-muted">
-          No account needed to customise. In the demo, saving applies the card to the demo wedding. Your changes are saved automatically in this browser, so you can leave and come back.
+          No account needed to customise. In the demo, saving applies the card
+          to the demo wedding. Your changes are saved automatically in this
+          browser, so you can leave and come back.
         </p>
       </div>
 
       {restored && (
-        <p role="status" className="mb-4 rounded-xl bg-blush p-3 text-sm text-ink">
+        <p
+          role="status"
+          className="mb-4 rounded-xl bg-blush p-3 text-sm text-ink"
+        >
           Welcome back: we kept your earlier changes in this browser.
         </p>
       )}
 
       {problems.length > 0 && (
-        <ul role="alert" className="mb-4 list-disc space-y-1 pl-5 text-sm text-rose-700">
+        <ul
+          role="alert"
+          className="mb-4 list-disc space-y-1 pl-5 text-sm text-rose-700"
+        >
           {problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
@@ -161,36 +182,96 @@ function CreateForm({ designKey: key }: { designKey: string }) {
             <legend className="px-1 text-sm font-semibold">Your details</legend>
             <label className="text-xs text-muted">
               Groom
-              <input value={getSetting(sections, 'couple', 'groom_name')} onChange={(e) => setSections(setSetting(sections, 'couple', 'groom_name', e.target.value))} className={field} />
+              <input
+                value={getSetting(sections, "couple", "groom_name")}
+                onChange={(e) =>
+                  setSections(
+                    setSetting(
+                      sections,
+                      "couple",
+                      "groom_name",
+                      e.target.value,
+                    ),
+                  )
+                }
+                className={field}
+              />
             </label>
             <label className="text-xs text-muted">
               Bride
-              <input value={getSetting(sections, 'couple', 'bride_name')} onChange={(e) => setSections(setSetting(sections, 'couple', 'bride_name', e.target.value))} className={field} />
+              <input
+                value={getSetting(sections, "couple", "bride_name")}
+                onChange={(e) =>
+                  setSections(
+                    setSetting(
+                      sections,
+                      "couple",
+                      "bride_name",
+                      e.target.value,
+                    ),
+                  )
+                }
+                className={field}
+              />
             </label>
             <label className="text-xs text-muted">
               Date shown on the card
               <input
-                value={getSetting(sections, 'hero', 'date_text')}
-                placeholder={template.locale === 'ms' ? '20 Mac 2027' : '12 June 2027'}
-                onChange={(e) => setSections(setSetting(sections, 'hero', 'date_text', e.target.value))}
+                value={getSetting(sections, "hero", "date_text")}
+                placeholder={
+                  template.locale === "te"
+                    ? "20 మార్చి 2027"
+                    : template.locale === "bi"
+                      ? "20 మార్చి 2027 | 20 March 2027"
+                      : "12 June 2027"
+                }
+                onChange={(e) =>
+                  setSections(
+                    setSetting(sections, "hero", "date_text", e.target.value),
+                  )
+                }
                 className={field}
               />
             </label>
             <label className="text-xs text-muted">
               Event name
-              <input value={event.name} onChange={(e) => setEvent({ ...event, name: e.target.value })} placeholder={template.locale === 'ms' ? 'Walimatul Urus' : 'Ceremony'} className={field} />
+              <input
+                value={event.name}
+                onChange={(e) => setEvent({ ...event, name: e.target.value })}
+                placeholder={
+                  template.locale === "te"
+                    ? "వివాహ వేడుక"
+                    : template.locale === "bi"
+                      ? "వివాహ వేడుక | Wedding Ceremony"
+                      : "Ceremony"
+                }
+                className={field}
+              />
             </label>
             <label className="text-xs text-muted">
               Starts at
-              <input type="datetime-local" value={event.starts_at} onChange={(e) => setEvent({ ...event, starts_at: e.target.value })} className={field} />
+              <input
+                type="datetime-local"
+                value={event.starts_at}
+                onChange={(e) =>
+                  setEvent({ ...event, starts_at: e.target.value })
+                }
+                className={field}
+              />
             </label>
             <label className="text-xs text-muted">
               Venue
-              <input value={event.venue_name} onChange={(e) => setEvent({ ...event, venue_name: e.target.value })} className={field} />
+              <input
+                value={event.venue_name}
+                onChange={(e) =>
+                  setEvent({ ...event, venue_name: e.target.value })
+                }
+                className={field}
+              />
             </label>
           </fieldset>
         }
       />
     </main>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import { HashRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Link, NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import Catalogue from './Catalogue'
 import CreatePage from './CreatePage'
 import GuestsPage from './GuestsPage'
@@ -10,9 +10,30 @@ import RsvpPage from './RsvpPage'
 import { resetDemo } from './mock/server'
 import TemplatePreview from './TemplatePreview'
 import RsvpsPage from './RsvpsPage'
+import { useLanguage } from './i18n/LanguageContext'
 
-// Set to the public GitHub URL once the repository is public; the link is hidden while it is empty.
-const REPO_URL = 'https://github.com/Ali-Imran01/wedding-showcase'
+function LanguageSwitcher() {
+  const { language, setLanguage } = useLanguage()
+
+  return (
+    <div className="flex items-center gap-1 rounded-full border border-line p-1">
+      <button
+        onClick={() => setLanguage('en')}
+        className={`rounded-full px-3 py-1 text-xs ${language === 'en' ? 'bg-rose-700 text-white' : 'text-muted'}`}
+        aria-pressed={language === 'en'}
+      >
+        EN
+      </button>
+      <button
+        onClick={() => setLanguage('te')}
+        className={`rounded-full px-3 py-1 text-xs ${language === 'te' ? 'bg-rose-700 text-white' : 'text-muted'}`}
+        aria-pressed={language === 'te'}
+      >
+        తెలుగు
+      </button>
+    </div>
+  )
+}
 
 const tabs = [
   ['/weddings/1', 'Overview', true],
@@ -22,41 +43,29 @@ const tabs = [
   ['/templates', 'Designs', false],
 ] as const
 
-function Disclosure() {
-  return (
-    <p role="note" className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">
-      <strong>Interactive demo with invented data.</strong> It runs entirely in your browser: nothing is sent anywhere. Your changes are kept in this browser only; use Reset demo to start over.
-      The real product is a Laravel 12 + MySQL + React app.{' '}
-      {REPO_URL && (
-        <a href={REPO_URL} className="underline" target="_blank" rel="noopener noreferrer">
-          View the code
-        </a>
-      )}
-    </p>
-  )
-}
-
-// Public pages of the demo: the landing page and the design catalogue.
 function PublicLayout() {
+  const { t } = useLanguage()
   return (
     <div className="min-h-screen bg-ivory text-ink">
-      <Disclosure />
       <header className="sticky top-0 z-30 border-b border-line bg-ivory/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <Link to="/" className="display-heading flex items-center gap-2 text-xl font-semibold">
             <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-rose-600" />
-            Wedding System <span className="text-sm font-normal text-muted">demo</span>
+            {t.appName}
           </Link>
           <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
             <NavLink
               to="/templates"
               className={({ isActive }) => `rounded-full px-4 py-1.5 text-sm transition-colors ${isActive ? 'bg-blush font-medium text-ink' : 'text-muted hover:text-ink'}`}
             >
-              Designs
+              {t.nav.designs}
             </NavLink>
             <Link to="/weddings/1" className="ml-1 rounded-full bg-rose-700 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-rose-800">
-              Try the owner demo
+              {t.nav.ownerDemo}
             </Link>
+            <div className="ml-2">
+              <LanguageSwitcher />
+            </div>
           </nav>
         </div>
       </header>
@@ -66,16 +75,27 @@ function PublicLayout() {
 }
 
 function OwnerLayout() {
+  const { language } = useLanguage()
+  const ownerTabs = language === 'te'
+    ? [
+        ['/weddings/1', 'సారాంశం', true],
+        ['/weddings/1/invitation', 'ఆహ్వాన పత్రిక', false],
+        ['/weddings/1/guests', 'అతిథులు & లింకులు', false],
+        ['/weddings/1/rsvps', 'హాజరు స్పందనలు', false],
+        ['/templates', 'డిజైన్లు', false],
+      ] as const
+    : tabs
+
   return (
     <>
-      <Disclosure />
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <Link to="/weddings/1" className="font-semibold text-stone-900">
-            Wedding System <span className="font-normal text-stone-500">· demo</span>
+            Wedding System
           </Link>
-          <nav className="flex flex-wrap gap-1 text-sm">
-            {tabs.map(([to, label, end]) => (
+
+          <nav className="flex flex-wrap items-center gap-1 text-sm">
+            {ownerTabs.map(([to, label, end]) => (
               <NavLink
                 key={to}
                 to={to}
@@ -85,6 +105,7 @@ function OwnerLayout() {
                 {label}
               </NavLink>
             ))}
+            <LanguageSwitcher />
             <button
               onClick={() => {
                 resetDemo()
@@ -92,7 +113,7 @@ function OwnerLayout() {
               }}
               className="rounded-md px-3 py-1.5 text-stone-500 hover:bg-stone-100"
             >
-              Reset demo
+              {language === 'te' ? 'డెమో రీసెట్' : 'Reset demo'}
             </button>
           </nav>
         </div>
@@ -102,20 +123,8 @@ function OwnerLayout() {
   )
 }
 
-// Guests see the product without the owner chrome, but a slim bar says where they are and how to get back.
 function GuestLayout() {
-  const { pathname } = useLocation()
-  return (
-    <>
-      <div className="flex items-center justify-between bg-stone-900 px-4 py-2 text-xs text-white">
-        <span>Demo: you are viewing this as a {pathname.startsWith('/rsvp') ? 'guest (private RSVP link)' : 'visitor (public invitation)'}.</span>
-        <Link to="/weddings/1/guests" className="underline">
-          Back to the owner view
-        </Link>
-      </div>
-      <Outlet />
-    </>
-  )
+  return <Outlet />
 }
 
 export default function App() {

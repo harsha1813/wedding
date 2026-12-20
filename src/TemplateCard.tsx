@@ -1,14 +1,14 @@
+
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Renderer from './invitation/Renderer'
 import { languageName } from './invitation/language'
 import { SAMPLE_TIMEZONE, sampleEvents, sampleSections } from './invitation/sampleData'
 import type { Template } from './types'
+import { useLanguage } from './i18n/LanguageContext'
 
-const PREVIEW_WIDTH = 390 // the width the card is designed for; the thumbnail scales this down to fit
+const PREVIEW_WIDTH = 390
 
-// A small, non-interactive live render of the design. Only the first three sections are drawn,
-// so no countdown timers run for every card in the grid.
 function Thumbnail({ template }: { template: Template }) {
   const box = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.5)
@@ -16,10 +16,13 @@ function Thumbnail({ template }: { template: Template }) {
   useEffect(() => {
     const el = box.current
     if (!el) return
+
     const update = () => setScale(el.clientWidth / PREVIEW_WIDTH)
     update()
+
     const observer = new ResizeObserver(update)
     observer.observe(el)
+
     return () => observer.disconnect()
   }, [])
 
@@ -27,12 +30,18 @@ function Thumbnail({ template }: { template: Template }) {
     <div
       ref={box}
       className="relative aspect-[4/5] overflow-hidden bg-blush/40"
-      // Fade the bottom edge so the crop reads as intentional rather than a card cut in half.
-      style={{ maskImage: 'linear-gradient(to bottom, black 78%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, black 78%, transparent)' }}
+      style={{
+        maskImage: 'linear-gradient(to bottom, black 78%, transparent)',
+        WebkitMaskImage: 'linear-gradient(to bottom, black 78%, transparent)',
+      }}
       aria-hidden="true"
     >
       <div
-        style={{ width: PREVIEW_WIDTH, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+        style={{
+          width: PREVIEW_WIDTH,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+        }}
         className="pointer-events-none absolute left-0 top-0 select-none"
       >
         <Renderer
@@ -48,24 +57,44 @@ function Thumbnail({ template }: { template: Template }) {
   )
 }
 
-type Props = { template: Template } & ({ to: string; onSelect?: never } | { onSelect: () => void; to?: never })
+type Props = { template: Template } & (
+  | { to: string; onSelect?: never }
+  | { onSelect: () => void; to?: never }
+)
 
 /** A design in the catalogue. Either links to its preview, or (inside the editor) selects it. */
 export default function TemplateCard({ template, to, onSelect }: Props) {
+  const { t } = useLanguage()
+
   const label = `${template.name}, ${languageName(template.locale)}`
-  const swatches = [template.theme.background, template.theme.text, template.theme.accent]
+  const swatches = [
+    template.theme.background,
+    template.theme.text,
+    template.theme.accent,
+  ]
 
   const body = (
     <>
       <Thumbnail template={template} />
+
       <div className="flex items-start justify-between gap-3 p-4">
         <div className="text-left">
-          <p className="display-heading text-lg font-semibold text-ink">{template.name}</p>
-          <p className="mt-0.5 text-xs text-muted">{[languageName(template.locale), ...(template.tags ?? [])].join(' · ')}</p>
+          <p className="display-heading text-lg font-semibold text-ink">
+            {template.name}
+          </p>
+
+          <p className="mt-0.5 text-xs text-muted">
+            {[languageName(template.locale), ...(template.tags ?? [])].join(' · ')}
+          </p>
         </div>
+
         <span className="mt-1 flex shrink-0 -space-x-1.5" aria-hidden="true">
           {swatches.map((c, i) => (
-            <span key={i} className="h-5 w-5 rounded-full border-2 border-white shadow-sm" style={{ background: c }} />
+            <span
+              key={i}
+              className="h-5 w-5 rounded-full border-2 border-white shadow-sm"
+              style={{ background: c }}
+            />
           ))}
         </span>
       </div>
@@ -78,11 +107,20 @@ export default function TemplateCard({ template, to, onSelect }: Props) {
   return (
     <article>
       {to ? (
-        <Link to={to} aria-label={`Preview ${label}`} className={shell}>
+        <Link
+          to={to}
+          aria-label={`${t.templateCard.preview} ${label}`}
+          className={shell}
+        >
           {body}
         </Link>
       ) : (
-        <button type="button" onClick={onSelect} aria-label={`Use ${label}`} className={shell}>
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-label={`${t.templateCard.use} ${label}`}
+          className={shell}
+        >
           {body}
         </button>
       )}

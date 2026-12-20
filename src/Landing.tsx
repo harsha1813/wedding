@@ -9,14 +9,14 @@ import type { Template } from './types'
 const features = [
   ['Private RSVP links', 'Every household gets its own link, so guests answer without making an account.'],
   ['QR codes and WhatsApp', 'Share a link or a QR code, or send a ready-written WhatsApp message.'],
-  ['Malay and English', 'Designs in both languages, and the guest pages follow the design you pick.'],
+  ['Telugu, English and Bilingual', 'Designs in both languages, and the guest pages follow the design you pick.'],
   ['Every guest, every event', 'See who is coming to each event, with meal and dietary notes.'],
   ['Your own dashboard', 'Counts per event, answer corrections, and a CSV export of guests and replies.'],
   ['Try before you sign up', 'Change names, wording, colours and fonts first. You only sign up to save.'],
 ] as const
 
 const steps = [
-  ['Pick a design', 'Browse the designs and preview each one as a full card, in Malay or English.'],
+  ['Pick a design', 'Browse the designs and preview each one as a full card, in Telugu, English or both languages.'],
   ['Make it yours', 'Change the names, wording, colours and fonts, add your events, and publish when you are ready.'],
   ['Invite and track', 'Give each household a private link or QR code. Guests answer without an account and you watch the replies arrive.'],
 ] as const
@@ -37,7 +37,7 @@ export default function Landing() {
       .catch(() => setTemplates([]))
   }, [])
 
-  // The hero shows a Malay, an English and another Malay design, so both languages are visible at once.
+  // The hero shows a Telugu, an English and a bilingual design, so both languages are visible at once.
   const hero = [templates[0], templates[1], templates[2]].filter((t): t is Template => !!t)
 
   return (
@@ -61,7 +61,7 @@ export default function Landing() {
             </Link>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-            <li>Bahasa Melayu and English</li>
+            <li>Telugu, English and Telugu + English</li>
             <li>No guest accounts</li>
             <li>Nothing to sign up for until you save</li>
           </ul>

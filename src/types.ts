@@ -1,3 +1,5 @@
+export type WebsiteLanguage = 'en' | 'te'
+export type InvitationLanguage = 'en' | 'te' | 'bi'
 export type WeddingEvent = {
   id?: number
   name: string
@@ -13,7 +15,7 @@ export type Wedding = {
   slug: string
   status: string
   timezone: string
-  locale: 'ms' | 'en'
+  locale: InvitationLanguage
   events?: WeddingEvent[]
 }
 
@@ -48,14 +50,14 @@ export type Section = {
 }
 
 export type Template = {
-  id: number
-  key: string
-  name: string
-  locale: 'ms' | 'en'
-  tags: string[] | null
-  theme: Theme
-  sections: Section[]
-}
+  id: number;
+  key: string;
+  name: string;
+  locale: InvitationLanguage;
+  tags: string[] | null;
+  theme: Theme;
+  sections: Section[];
+};
 
 export type Invitation = {
   id: number

@@ -20,7 +20,7 @@ type Props = {
   previewSections?: Section[]
   events: WeddingEvent[]
   weddingName: string
-  locale: 'ms' | 'en'
+  locale: 'en' | 'te' | 'bi'
   timezone: string
   /** Host-specific controls, shown above everything (the editor's save and publish bar, for example). */
   top?: ReactNode

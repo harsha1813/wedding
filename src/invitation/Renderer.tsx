@@ -1,5 +1,6 @@
+
 import type { CSSProperties } from 'react'
-import type { Font, Section, Theme, WeddingEvent } from '../types'
+import type { Font, Section, Theme, WeddingEvent, InvitationLanguage } from '../types'
 import { SECTIONS } from './sections'
 
 const FONT_STACKS: Record<Font, string> = {
@@ -13,12 +14,19 @@ type Props = {
   sections: Pick<Section, 'type' | 'settings'>[]
   events: WeddingEvent[]
   weddingName: string
-  locale: 'ms' | 'en'
+  locale: InvitationLanguage
   timezone: string
 }
 
 // One renderer, used by both the editor preview and the public page.
-export default function Renderer({ theme, sections, events, weddingName, locale, timezone }: Props) {
+export default function Renderer({
+  theme,
+  sections,
+  events,
+  weddingName,
+  locale,
+  timezone,
+}: Props) {
   const style = {
     '--bg': theme.background,
     '--fg': theme.text,
@@ -34,7 +42,17 @@ export default function Renderer({ theme, sections, events, weddingName, locale,
     <div style={style} className="min-h-full [&_.heading]:font-[family-name:var(--font-heading)]">
       {sections.map((s) => {
         const { Component } = SECTIONS[s.type]
-        return <Component key={s.type} settings={s.settings} events={events} weddingName={weddingName} locale={locale} timezone={timezone} />
+
+        return (
+          <Component
+            key={s.type}
+            settings={s.settings}
+            events={events}
+            weddingName={weddingName}
+            locale={locale ?? 'en'}
+            timezone={timezone}
+          />
+        )
       })}
     </div>
   )
