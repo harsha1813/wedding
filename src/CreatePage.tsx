@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { api, ApiError } from './api'
+import { api, ApiError, getAuthToken } from './api'
 import { emptyEvent, loadDraft, saveDraft, clearDraft, type DraftEvent } from './draftStore'
 import InvitationBuilder from './InvitationBuilder'
 import { SAMPLE_TIMEZONE, sampleEvents, sampleSections } from './invitation/sampleData'
@@ -85,27 +85,62 @@ function CreateForm({ designKey: key }: { designKey: string }) {
     setRestored(false)
   }
 
-  const finish = async () => {
-    setProblems([])
-    const groom = getSetting(sections, 'couple', 'groom_name').trim()
-    const bride = getSetting(sections, 'couple', 'bride_name').trim()
-    const hasEvent = event.name.trim() !== '' && event.starts_at !== ''
-    try {
-      await api('POST', '/weddings', {
-        name: groom && bride ? `${groom} & ${bride}` : 'My wedding',
-        draft: {
-          template_key: template.key,
-          theme,
-          sections: sections.map(({ type, enabled, settings }) => ({ type, enabled, settings })),
-          events: hasEvent ? [{ name: event.name, starts_at: event.starts_at, venue_name: event.venue_name || null }] : [],
-        },
-      })
-      clearDraft(template.key)
-      navigate('/weddings/1/invitation')
-    } catch (err) {
-      setProblems(err instanceof ApiError ? Object.values(err.errors).flat() : ['Something went wrong.'])
-    }
+
+const finish = async () => {
+  setProblems([])
+
+  // Require login before saving the invitation.
+  if (!getAuthToken()) {
+    const returnPath = `/create/${template.key}`
+    navigate(`/auth?redirect=${encodeURIComponent(returnPath)}`)
+    return
   }
+
+  const groom = getSetting(sections, 'couple', 'groom_name').trim()
+  const bride = getSetting(sections, 'couple', 'bride_name').trim()
+  const hasEvent = event.name.trim() !== '' && event.starts_at !== ''
+
+  try {
+    const response = await api<{
+      message: string
+      wedding: {
+        id: number
+        name: string
+        slug: string
+        status: string
+      }
+    }>('POST', '/weddings', {
+      name: groom && bride ? `${groom} & ${bride}` : 'My wedding',
+      draft: {
+        template_key: template.key,
+        theme,
+        sections: sections.map(({ type, enabled, settings }) => ({
+          type,
+          enabled,
+          settings,
+        })),
+        events: hasEvent
+          ? [{
+              name: event.name,
+              starts_at: event.starts_at,
+              venue_name: event.venue_name || null,
+            }]
+          : [],
+      },
+    })
+
+    clearDraft(template.key)
+
+    // Navigate using the real wedding ID returned by Laravel.
+    navigate(`/weddings/${response.wedding.id}/invitation`)
+  } catch (err) {
+    setProblems(
+      err instanceof ApiError
+        ? Object.values(err.errors).flat()
+        : ['Something went wrong.'],
+    )
+  }
+}
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12">

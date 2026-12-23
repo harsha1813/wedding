@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Subham wedding emblem</title>
+  <desc id="desc">A refined maroon wedding arch framing an S monogram, with gold lotus details and interlocking rings.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0CF83"/>
+      <stop offset="0.52" stop-color="#C8943F"/>
+      <stop offset="1" stop-color="#A96F2B"/>
+    </linearGradient>
+    <linearGradient id="maroon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A51D3D"/>
+      <stop offset="1" stop-color="#68152D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Open ceremonial arch -->
+  <path d="M54 174 C39 142 43 91 72 58 C87 41 106 32 128 32 C150 32 169 41 184 58 C213 91 217 142 202 174"
+        fill="none" stroke="url(#maroon)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M65 169 C53 139 57 99 81 72 C94 58 110 50 128 50 C146 50 162 58 175 72 C199 99 203 139 191 169"
+        fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Lotus crown -->
+  <g fill="url(#gold)">
+    <path d="M128 9 C116 25 117 37 128 45 C139 37 140 25 128 9Z"/>
+    <path d="M111 20 C99 32 103 43 119 48 C123 37 120 27 111 20Z"/>
+    <path d="M145 20 C136 27 133 37 137 48 C153 43 157 32 145 20Z"/>
+    <path d="M96 35 C88 46 94 55 111 56 C112 46 106 38 96 35Z"/>
+    <path d="M160 35 C150 38 144 46 145 56 C162 55 168 46 160 35Z"/>
+  </g>
+  <path d="M105 53 Q128 64 151 53" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Side botanical flourishes -->
+  <g fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 178 Q28 159 24 137 Q42 143 52 160"/>
+    <path d="M37 154 Q23 145 20 129"/>
+    <path d="M208 178 Q228 159 232 137 Q214 143 204 160"/>
+    <path d="M219 154 Q233 145 236 129"/>
+  </g>
+  <g fill="url(#gold)">
+    <ellipse cx="29" cy="139" rx="5" ry="10" transform="rotate(-35 29 139)"/>
+    <ellipse cx="46" cy="157" rx="5" ry="9" transform="rotate(-38 46 157)"/>
+    <ellipse cx="227" cy="139" rx="5" ry="10" transform="rotate(35 227 139)"/>
+    <ellipse cx="210" cy="157" rx="5" ry="9" transform="rotate(38 210 157)"/>
+  </g>
+
+  <!-- Monogram -->
+  <text x="128" y="166" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif"
+        font-size="126" font-weight="600" fill="url(#maroon)">S</text>
+
+  <!-- Interlocking wedding rings -->
+  <g fill="none" stroke="url(#gold)" stroke-width="7">
+    <circle cx="115" cy="188" r="17"/>
+    <circle cx="141" cy="188" r="17"/>
+  </g>
+  <path d="M76 213 Q128 235 180 213" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M91 222 Q128 237 165 222" fill="none" stroke="#D9B36C" stroke-width="2" stroke-linecap="round"/>
+</svg>

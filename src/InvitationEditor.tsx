@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from './api'
@@ -16,9 +15,9 @@ import type {
 const HASH_BASE = `${window.location.origin}${window.location.pathname}#`
 
 const languageOptions: { value: InvitationLanguage; label: string }[] = [
-  { value: 'te', label: 'తెలుగు' },
+  { value: 'te', label: 'à°¤à±†à°²à±à°—à±' },
   { value: 'en', label: 'English' },
-  { value: 'bi', label: 'తెలుగు + English' },
+  { value: 'bi', label: 'à°¤à±†à°²à±à°—à± + English' },
 ]
 
 export default function InvitationEditor() {
@@ -44,26 +43,63 @@ export default function InvitationEditor() {
     setSections(inv.sections)
   }
 
+
   useEffect(() => {
-    Promise.all([
-      api<Wedding>('GET', `/weddings/${id}`),
-      api<Template[]>('GET', '/templates'),
-      api<Invitation>('GET', `/weddings/${id}/invitation`).catch((e) => {
-        if (e instanceof ApiError && e.status === 404) return null
-        throw e
-      }),
-    ])
-      .then(([w, tpls, inv]) => {
+    if (!id) {
+      setStatus('Wedding ID is missing.')
+      return
+    }
+
+    let cancelled = false
+
+    async function loadEditor() {
+      try {
+        setStatus('Loading editor...')
+
+        const [w, tpls] = await Promise.all([
+          api<Wedding & { invitation?: Invitation | null }>(
+            'GET',
+            `/weddings/${id}`,
+          ),
+          api<Template[]>('GET', '/templates'),
+        ])
+
+        if (cancelled) return
+
         setWedding(w)
         setTemplates(tpls)
         setSelectedLanguage(w.locale ?? 'en')
 
-        if (inv) adopt(inv)
+        if (w.invitation) {
+          adopt(w.invitation)
+        } else {
+          setInvitation(null)
+          setTheme(null)
+          setSections([])
+        }
 
         setLoaded(true)
-      })
-      .catch(() => setStatus('Could not load the editor.'))
+        setStatus('')
+      } catch (err) {
+        if (cancelled) return
+
+        console.error('Editor loading error:', err)
+
+        setStatus(
+          err instanceof Error
+            ? `Could not load editor: ${err.message}`
+            : 'Could not load the editor.',
+        )
+      }
+    }
+
+    loadEditor()
+
+    return () => {
+      cancelled = true
+    }
   }, [id])
+
 
   async function chooseTemplate(template: Template) {
     try {

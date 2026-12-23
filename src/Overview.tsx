@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from './api'
 import type { Wedding, WeddingEvent } from './types'
 
@@ -10,16 +10,27 @@ const steps = [
 ]
 
 export default function Overview() {
+  const { id } = useParams<{ id: string }>()
   const [wedding, setWedding] = useState<Wedding | null>(null)
   const [events, setEvents] = useState<WeddingEvent[]>([])
   const [error, setError] = useState('')
 
   useEffect(() => {
-    api<Wedding>('GET', '/weddings/1').then((w) => {
+  if (!id) return
+
+  api<Wedding>('GET', `/weddings/${id}`)
+    .then((w) => {
       setWedding(w)
       setEvents(w.events ?? [])
     })
-  }, [])
+    .catch((err) => {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Unable to load wedding details.',
+      )
+    })
+}, [id])
 
   async function addEvent(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()

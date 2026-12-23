@@ -5,3 +5,8 @@ dist
 .dev.vars
 test-results
 playwright-report
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
